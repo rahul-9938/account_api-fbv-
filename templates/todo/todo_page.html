@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Todo List{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4 text-center">My Todo List</h2>
+
+    <!-- Success/Error messages -->
+    <div id="acknowledge" class="mb-3 text-success"></div>
+    <div id="error" class="mb-3 text-danger"></div>
+
+    <!-- Create Todo Form (AJAX) -->
+    <form id="todo_create_form">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" id="title" class="form-control" placeholder="Todo title">
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea id="description" class="form-control" placeholder="Todo description"></textarea>
+        </div>
+        <button id="todo_create_btn" class="btn btn-primary">Create Todo</button>
+    </form>
+
+    <hr>
+
+    <!-- Todo List (Edit/Delete using normal views) -->
+    <div id="todo_list">
+        {% for todo in todos %}
+        <div class="card my-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ todo.title }}</h5>
+                <p class="card-text">{{ todo.description }}</p>
+                <p>Status: <strong>{{ todo.is_completed|yesno:"Completed,Pending" }}</strong></p>
+
+                <!-- Normal form for edit -->
+                <form method="POST" action="{% url 'update-todo' todo.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-warning">Edit</button>
+                </form>
+
+                <!-- Normal form for delete -->
+                <form method="POST" action="{% url 'delete-todo' todo.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
